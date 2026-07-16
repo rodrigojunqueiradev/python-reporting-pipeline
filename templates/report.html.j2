@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{ title }}</title>
+<style>
+  :root {
+    --surface: #fcfcfb;
+    --page: #f9f9f7;
+    --ink: #0b0b0b;
+    --ink-secondary: #52514e;
+    --muted: #898781;
+    --grid: #e1e0d9;
+    --baseline: #c3c2b7;
+    --accent: #2a78d6;
+    --border: rgba(11, 11, 11, 0.10);
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--page);
+    color: var(--ink);
+    font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+    font-size: 15px;
+    line-height: 1.55;
+  }
+  .page { max-width: 960px; margin: 0 auto; padding: 32px 24px 64px; }
+  header.masthead { padding: 24px 0 8px; border-bottom: 1px solid var(--grid); }
+  header.masthead h1 { margin: 0 0 4px; font-size: 26px; letter-spacing: -0.01em; }
+  header.masthead p { margin: 0; color: var(--muted); font-size: 13px; }
+  section { margin-top: 40px; }
+  h2 { font-size: 19px; margin: 0 0 4px; }
+  .section-note { color: var(--muted); font-size: 13px; margin: 0 0 16px; }
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 18px 20px;
+  }
+  .tile-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 12px;
+    margin-top: 16px;
+  }
+  .tile {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 14px 16px;
+  }
+  .tile .label { color: var(--muted); font-size: 12px; text-transform: uppercase; letter-spacing: 0.04em; }
+  .tile .value { font-size: 22px; font-weight: 600; margin-top: 2px; }
+  ul.highlights { margin: 16px 0 0; padding-left: 20px; color: var(--ink-secondary); }
+  ul.highlights li { margin: 4px 0; }
+  figure { margin: 16px 0 0; }
+  figure img { max-width: 100%; height: auto; display: block; border: 1px solid var(--border); border-radius: 10px; }
+  figcaption { color: var(--muted); font-size: 12px; margin-top: 6px; }
+  .table-wrap { overflow-x: auto; margin-top: 16px; }
+  table {
+    border-collapse: collapse;
+    width: 100%;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    font-size: 13px;
+  }
+  th, td { padding: 8px 12px; border-bottom: 1px solid var(--grid); text-align: right; font-variant-numeric: tabular-nums; }
+  th:first-child, td:first-child { text-align: left; }
+  thead th { color: var(--muted); font-weight: 600; font-size: 12px; text-transform: uppercase; letter-spacing: 0.04em; }
+  tbody tr:last-child td { border-bottom: none; }
+  .rule-card { margin-top: 14px; }
+  .rule-head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; flex-wrap: wrap; }
+  .rule-head h3 { margin: 0; font-size: 15px; }
+  .badge {
+    font-size: 12px;
+    font-weight: 600;
+    padding: 2px 10px;
+    border-radius: 999px;
+    background: rgba(42, 120, 214, 0.12);
+    color: #1c5cab;
+    white-space: nowrap;
+  }
+  .badge.zero { background: rgba(11, 11, 11, 0.05); color: var(--muted); }
+  .badge.off { background: rgba(11, 11, 11, 0.05); color: var(--muted); }
+  .rule-card p { margin: 8px 0 0; color: var(--ink-secondary); font-size: 13px; }
+  .rule-card p strong { color: var(--ink); }
+  .sample-table { margin-top: 10px; }
+  .sample-table table { font-size: 12px; }
+  footer { margin-top: 56px; padding-top: 16px; border-top: 1px solid var(--grid); color: var(--muted); font-size: 12px; }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <header class="masthead">
+    <h1>{{ title }}</h1>
+    <p>{{ edition_label }} &middot; {{ period.start }} to {{ period.end }} ({{ period.days }} active days) &middot; generated {{ generated_at }} &middot; reporting-pipeline v{{ version }}</p>
+  </header>
+
+  <section id="executive-summary">
+    <h2>Executive summary</h2>
+    <p class="section-note">Account-level totals after cleaning. Ratios with a zero denominator are shown as n/a.</p>
+    <div class="tile-grid">
+      <div class="tile"><div class="label">Spend</div><div class="value">{{ totals.spend | fmt_money }}</div></div>
+      <div class="tile"><div class="label">Revenue</div><div class="value">{{ totals.revenue | fmt_money }}</div></div>
+      <div class="tile"><div class="label">ROAS</div><div class="value">{{ totals.roas | fmt_x }}</div></div>
+      <div class="tile"><div class="label">Conversions</div><div class="value">{{ totals.conversions | fmt_int }}</div></div>
+      <div class="tile"><div class="label">CPA</div><div class="value">{{ totals.cpa | fmt_money }}</div></div>
+      <div class="tile"><div class="label">CTR</div><div class="value">{{ totals.ctr | fmt_pct }}</div></div>
+      <div class="tile"><div class="label">CPC</div><div class="value">{{ totals.cpc | fmt_money }}</div></div>
+      <div class="tile"><div class="label">CPM</div><div class="value">{{ totals.cpm | fmt_money }}</div></div>
+      <div class="tile"><div class="label">Impressions</div><div class="value">{{ totals.impressions | fmt_int }}</div></div>
+      <div class="tile"><div class="label">Clicks</div><div class="value">{{ totals.clicks | fmt_int }}</div></div>
+    </div>
+    {% if highlights %}
+    <ul class="highlights">
+      {% for line in highlights %}<li>{{ line }}</li>{% endfor %}
+    </ul>
+    {% endif %}
+  </section>
+
+  {% if include_cleaning_section %}
+  <section id="data-cleaning">
+    <h2>Data cleaning</h2>
+    <p class="section-note">
+      Every correction the pipeline applied, rule by rule. Nothing was changed silently:
+      {{ cleaning.rules_changed }} of {{ cleaning.entries | length }} rules touched the data,
+      taking the file from {{ cleaning.rows_in | fmt_int }} rows to {{ cleaning.rows_out | fmt_int }} rows.
+      The same information is available in machine-readable form in the cleaning log JSON.
+    </p>
+
+    {% if diagnosis %}
+    <div class="card">
+      <strong>What the initial diagnosis found</strong>
+      <ul class="highlights">
+        {% for finding in diagnosis %}
+        <li>{{ finding.description }} ({{ finding.count | fmt_int }} occurrences)</li>
+        {% endfor %}
+      </ul>
+    </div>
+    {% endif %}
+
+    {% for entry in cleaning.entries %}
+    <div class="card rule-card">
+      <div class="rule-head">
+        <h3>{{ loop.index }}. {{ entry.title }}</h3>
+        {% if not entry.enabled %}
+        <span class="badge off">disabled</span>
+        {% elif entry.rows_affected %}
+        <span class="badge">{{ entry.rows_affected | fmt_int }} rows affected</span>
+        {% else %}
+        <span class="badge zero">nothing to fix</span>
+        {% endif %}
+      </div>
+      {% if entry.enabled %}
+      <p><strong>What was wrong:</strong> {{ entry.problem }}</p>
+      <p><strong>What was done:</strong> {{ entry.action }}</p>
+      {% if entry.samples %}
+      <div class="table-wrap sample-table">
+        <table>
+          <thead><tr><th>Input row</th><th>Column</th><th>Before</th><th>After</th></tr></thead>
+          <tbody>
+            {% for sample in entry.samples %}
+            <tr>
+              <td>{{ sample.row }}</td>
+              <td style="text-align:left">{{ sample.column }}</td>
+              <td style="text-align:left">{{ sample.before }}</td>
+              <td style="text-align:left">{{ sample.after }}</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% endif %}
+      {% else %}
+      <p>{{ entry.action }}</p>
+      {% endif %}
+    </div>
+    {% endfor %}
+  </section>
+  {% endif %}
+
+  <section id="channel-performance">
+    <h2>Channel performance</h2>
+    <p class="section-note">Channels sorted by spend. The chart shows spend against revenue; the table carries the full KPI set.</p>
+    {% if charts.channel %}
+    <figure>
+      <img alt="Spend and revenue by channel" src="data:image/png;base64,{{ charts.channel }}">
+      <figcaption>Spend (blue) and revenue (teal) by channel.</figcaption>
+    </figure>
+    {% endif %}
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>Channel</th><th>Impressions</th><th>Clicks</th><th>CTR</th><th>Spend</th><th>CPC</th><th>Conversions</th><th>Conv. rate</th><th>CPA</th><th>Revenue</th><th>ROAS</th></tr>
+        </thead>
+        <tbody>
+          {% for row in channels %}
+          <tr>
+            <td>{{ row.channel }}</td>
+            <td>{{ row.impressions | fmt_int }}</td>
+            <td>{{ row.clicks | fmt_int }}</td>
+            <td>{{ row.ctr | fmt_pct }}</td>
+            <td>{{ row.spend | fmt_money }}</td>
+            <td>{{ row.cpc | fmt_money }}</td>
+            <td>{{ row.conversions | fmt_int }}</td>
+            <td>{{ row.conversion_rate | fmt_pct }}</td>
+            <td>{{ row.cpa | fmt_money }}</td>
+            <td>{{ row.revenue | fmt_money }}</td>
+            <td>{{ row.roas | fmt_x }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section id="time-trend">
+    <h2>{{ "Weekly" if granularity == "weekly" else "Monthly" }} trend</h2>
+    <p class="section-note">Spend and revenue over time{% if granularity == "weekly" %} (weeks start on Monday){% endif %}.</p>
+    {% if charts.trend %}
+    <figure>
+      <img alt="Spend and revenue over time" src="data:image/png;base64,{{ charts.trend }}">
+      <figcaption>Spend (blue) and revenue (teal) per {{ "week" if granularity == "weekly" else "month" }}.</figcaption>
+    </figure>
+    {% endif %}
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>{{ "Week of" if granularity == "weekly" else "Month" }}</th><th>Impressions</th><th>Clicks</th><th>Spend</th><th>Conversions</th><th>Revenue</th><th>ROAS</th></tr>
+        </thead>
+        <tbody>
+          {% for row in trend_rows %}
+          <tr>
+            <td>{{ row.period }}</td>
+            <td>{{ row.impressions | fmt_int }}</td>
+            <td>{{ row.clicks | fmt_int }}</td>
+            <td>{{ row.spend | fmt_money }}</td>
+            <td>{{ row.conversions | fmt_int }}</td>
+            <td>{{ row.revenue | fmt_money }}</td>
+            <td>{{ row.roas | fmt_x }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section id="campaign-ranking">
+    <h2>Campaign ranking</h2>
+    <p class="section-note">
+      Campaigns ranked by ROAS. Campaigns with less than {{ min_spend | fmt_money }} of spend are excluded
+      so that tiny denominators cannot dominate the list.
+    </p>
+    {% if charts.roas %}
+    <figure>
+      <img alt="Top campaigns by ROAS" src="data:image/png;base64,{{ charts.roas }}">
+      <figcaption>Top campaigns by return on ad spend.</figcaption>
+    </figure>
+    {% endif %}
+
+    <h3 style="margin:24px 0 0;font-size:15px;">Top campaigns</h3>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Campaign</th><th>Channel</th><th>Spend</th><th>Revenue</th><th>Conversions</th><th>CPA</th><th>ROAS</th></tr></thead>
+        <tbody>
+          {% for row in ranking.top %}
+          <tr>
+            <td>{{ row.campaign }}</td>
+            <td>{{ row.channel }}</td>
+            <td>{{ row.spend | fmt_money }}</td>
+            <td>{{ row.revenue | fmt_money }}</td>
+            <td>{{ row.conversions | fmt_int }}</td>
+            <td>{{ row.cpa | fmt_money }}</td>
+            <td>{{ row.roas | fmt_x }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+
+    {% if ranking.bottom %}
+    <h3 style="margin:24px 0 0;font-size:15px;">Bottom campaigns</h3>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Campaign</th><th>Channel</th><th>Spend</th><th>Revenue</th><th>Conversions</th><th>CPA</th><th>ROAS</th></tr></thead>
+        <tbody>
+          {% for row in ranking.bottom %}
+          <tr>
+            <td>{{ row.campaign }}</td>
+            <td>{{ row.channel }}</td>
+            <td>{{ row.spend | fmt_money }}</td>
+            <td>{{ row.revenue | fmt_money }}</td>
+            <td>{{ row.conversions | fmt_int }}</td>
+            <td>{{ row.cpa | fmt_money }}</td>
+            <td>{{ row.roas | fmt_x }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% endif %}
+  </section>
+
+  <footer>
+    {% if not include_cleaning_section %}
+    Data was validated and cleaned before analysis: {{ cleaning_note.rows_adjusted | fmt_int }} rows adjusted
+    across {{ cleaning_note.rules_applied | fmt_int }} cleaning rules. Full methodology in the companion
+    documentation report.<br>
+    {% endif %}
+    All data in this report is 100% synthetic, generated with a fixed random seed for reproducibility.
+    No personal data is processed at any point: the pipeline works exclusively with aggregated
+    campaign-level metrics. Report generated {{ generated_at }} by reporting-pipeline v{{ version }}.
+  </footer>
+
+</div>
+</body>
+</html>
