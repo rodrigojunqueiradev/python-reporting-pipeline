@@ -1,0 +1,16 @@
+# Virtual environment
+.venv/
+
+# Python caches
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# Working outputs (committed examples live in examples/)
+/data/
+/report.html
+/stakeholder_report.html
+/cleaning_log.json
+
+# Internal build notes, not part of the product
+BUILD_REPORT.md

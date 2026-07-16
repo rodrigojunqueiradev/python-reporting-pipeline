@@ -1,0 +1,87 @@
+# Configuration for the marketing reporting pipeline.
+# Every behavior that a client might reasonably want to change lives here:
+# column mapping, cleaning rules, thresholds, reporting period and output paths.
+
+columns:
+  # canonical name (used by the pipeline) -> column name in the input file
+  date: date
+  channel: channel
+  campaign: campaign
+  impressions: impressions
+  clicks: clicks
+  spend: spend
+  conversions: conversions
+  revenue: revenue
+
+channels:
+  canonical:
+    - Google Ads
+    - Meta
+    - LinkedIn
+    - Email
+  # Aliases are matched after lowercasing, trimming and turning underscores
+  # into spaces, so plain case or separator variants never need an alias.
+  # This map exists for typos and vendor-specific labels.
+  aliases:
+    gogle ads: Google Ads
+
+cleaning:
+  # Each rule can be switched off independently. Order of execution is fixed
+  # and documented in reporting_pipeline/clean.py.
+  rules:
+    trim_whitespace: true
+    standardize_dates: true
+    canonicalize_channels: true
+    handle_missing_values: true
+    strip_currency_symbols: true
+    normalize_decimal_separators: true
+    coerce_numeric_types: true
+    remove_duplicates: true
+    fix_impossible_values: true
+    correct_digit_outliers: true
+  # Accepted input date formats, tried in order. The first format is also the
+  # canonical output format.
+  date_formats:
+    - "%Y-%m-%d"
+    - "%d/%m/%Y"
+    - "%d %b %Y"
+  # Strings treated as missing values (matched case-insensitively after trimming).
+  missing_markers: ["", "n/a", "na", "-", "null", "none"]
+  # Missing numeric cells are treated as "no activity recorded".
+  missing_numeric_fill: 0
+  # What to do with a channel label that matches neither the canonical list
+  # nor an alias: keep (and log) or drop the row.
+  unknown_channel_action: keep
+  # Digit-typo outlier correction: a value is treated as an "extra digit" typo
+  # when it is at least outlier_min_ratio times the campaign median AND the
+  # value divided by ten lands within outlier_max_corrected_ratio of that median.
+  outlier_columns: [impressions]
+  outlier_min_ratio: 8.0
+  outlier_max_corrected_ratio: 2.0
+
+quality:
+  duplicate_key_columns: [date, channel, campaign]
+
+period:
+  # Optional ISO dates to restrict the reporting window; null means full range.
+  start: null
+  end: null
+  trend_granularity: weekly   # weekly | monthly
+
+kpis:
+  # Campaigns below this spend are excluded from the ROAS ranking so that
+  # tiny denominators do not dominate the top/bottom lists.
+  min_spend_for_ranking: 50.0
+  ranking_size: 5
+
+output:
+  # Documentation edition: includes the full data cleaning section.
+  report_path: report.html
+  # Stakeholder edition: same numbers and charts, cleaning section replaced
+  # by a one-line footer note pointing at the documentation edition.
+  stakeholder_report_path: stakeholder_report.html
+  cleaning_log_path: cleaning_log.json
+  # Optional fixed timestamp stamped into the report and the cleaning log.
+  # Keeping it set makes two runs byte-for-byte identical (used by the
+  # determinism test). Remove it to stamp the current UTC time instead.
+  fixed_timestamp: "2026-07-15 12:00:00 UTC"
