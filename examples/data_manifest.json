@@ -1,0 +1,602 @@
+{
+  "seed": 42,
+  "generated_by": "scripts/generate_data.py",
+  "start_date": "2026-01-01",
+  "days": 90,
+  "rows_clean": 378,
+  "rows_raw": 384,
+  "columns": [
+    "date",
+    "channel",
+    "campaign",
+    "impressions",
+    "clicks",
+    "spend",
+    "conversions",
+    "revenue"
+  ],
+  "issues": {
+    "mixed_date_formats": {
+      "description": "Dates written in three different formats in the same column.",
+      "cleaning_rule": "standardize_dates",
+      "records": [
+        {
+          "row": 173,
+          "column": "date",
+          "dirty": "10/02/2026",
+          "clean": "2026-02-10"
+        },
+        {
+          "row": 267,
+          "column": "date",
+          "dirty": "07/03/2026",
+          "clean": "2026-03-07"
+        },
+        {
+          "row": 211,
+          "column": "date",
+          "dirty": "18/02/2026",
+          "clean": "2026-02-18"
+        },
+        {
+          "row": 64,
+          "column": "date",
+          "dirty": "15/01/2026",
+          "clean": "2026-01-15"
+        },
+        {
+          "row": 135,
+          "column": "date",
+          "dirty": "01/02/2026",
+          "clean": "2026-02-01"
+        },
+        {
+          "row": 148,
+          "column": "date",
+          "dirty": "04/02/2026",
+          "clean": "2026-02-04"
+        },
+        {
+          "row": 71,
+          "column": "date",
+          "dirty": "17 Jan 2026",
+          "clean": "2026-01-17"
+        },
+        {
+          "row": 369,
+          "column": "date",
+          "dirty": "30 Mar 2026",
+          "clean": "2026-03-30"
+        },
+        {
+          "row": 328,
+          "column": "date",
+          "dirty": "22 Mar 2026",
+          "clean": "2026-03-22"
+        },
+        {
+          "row": 341,
+          "column": "date",
+          "dirty": "25 Mar 2026",
+          "clean": "2026-03-25"
+        },
+        {
+          "row": 128,
+          "column": "date",
+          "dirty": "30 Jan 2026",
+          "clean": "2026-01-30"
+        },
+        {
+          "row": 1,
+          "column": "date",
+          "dirty": "1 Jan 2026",
+          "clean": "2026-01-01"
+        }
+      ]
+    },
+    "inconsistent_channel_names": {
+      "description": "The same channel labelled four different ways, including a typo.",
+      "cleaning_rule": "canonicalize_channels",
+      "records": [
+        {
+          "row": 320,
+          "column": "channel",
+          "dirty": "google ads",
+          "clean": "Google Ads"
+        },
+        {
+          "row": 207,
+          "column": "channel",
+          "dirty": "GOOGLE_ADS",
+          "clean": "Google Ads"
+        },
+        {
+          "row": 55,
+          "column": "channel",
+          "dirty": "Gogle Ads",
+          "clean": "Google Ads"
+        },
+        {
+          "row": 129,
+          "column": "channel",
+          "dirty": "google ads",
+          "clean": "Google Ads"
+        },
+        {
+          "row": 94,
+          "column": "channel",
+          "dirty": "GOOGLE_ADS",
+          "clean": "Google Ads"
+        },
+        {
+          "row": 97,
+          "column": "channel",
+          "dirty": "Gogle Ads",
+          "clean": "Google Ads"
+        },
+        {
+          "row": 172,
+          "column": "channel",
+          "dirty": "google ads",
+          "clean": "Google Ads"
+        },
+        {
+          "row": 106,
+          "column": "channel",
+          "dirty": "GOOGLE_ADS",
+          "clean": "Google Ads"
+        },
+        {
+          "row": 178,
+          "column": "channel",
+          "dirty": "Gogle Ads",
+          "clean": "Google Ads"
+        }
+      ]
+    },
+    "whitespace_and_case": {
+      "description": "Stray spaces and inconsistent casing in channel and campaign labels.",
+      "cleaning_rule": "trim_whitespace",
+      "records": [
+        {
+          "row": 4,
+          "column": "channel",
+          "dirty": "  Email",
+          "clean": "Email"
+        },
+        {
+          "row": 305,
+          "column": "channel",
+          "dirty": "LinkedIn   ",
+          "clean": "LinkedIn"
+        },
+        {
+          "row": 259,
+          "column": "channel",
+          "dirty": " Meta ",
+          "clean": "Meta"
+        },
+        {
+          "row": 168,
+          "column": "channel",
+          "dirty": "  Email  ",
+          "clean": "Email"
+        },
+        {
+          "row": 276,
+          "column": "campaign",
+          "dirty": "PROMO BLAST",
+          "clean": "Promo Blast"
+        },
+        {
+          "row": 58,
+          "column": "campaign",
+          "dirty": "  WEEKLY NEWSLETTER  ",
+          "clean": "Weekly Newsletter"
+        },
+        {
+          "row": 206,
+          "column": "campaign",
+          "dirty": "weekly newsletter",
+          "clean": "Weekly Newsletter"
+        },
+        {
+          "row": 184,
+          "column": "campaign",
+          "dirty": "Industry  Awareness",
+          "clean": "Industry Awareness"
+        }
+      ]
+    },
+    "mixed_decimal_separators": {
+      "description": "Money written with a decimal comma instead of a decimal point.",
+      "cleaning_rule": "normalize_decimal_separators",
+      "records": [
+        {
+          "row": 175,
+          "column": "spend",
+          "dirty": "192,46",
+          "clean": 192.46
+        },
+        {
+          "row": 117,
+          "column": "spend",
+          "dirty": "295,45",
+          "clean": 295.45
+        },
+        {
+          "row": 104,
+          "column": "spend",
+          "dirty": "19,11",
+          "clean": 19.11
+        },
+        {
+          "row": 368,
+          "column": "spend",
+          "dirty": "31,35",
+          "clean": 31.35
+        },
+        {
+          "row": 313,
+          "column": "spend",
+          "dirty": "327,10",
+          "clean": 327.1
+        },
+        {
+          "row": 130,
+          "column": "revenue",
+          "dirty": "967,03",
+          "clean": 967.03
+        },
+        {
+          "row": 323,
+          "column": "revenue",
+          "dirty": "1568,65",
+          "clean": 1568.65
+        },
+        {
+          "row": 296,
+          "column": "revenue",
+          "dirty": "255,40",
+          "clean": 255.4
+        },
+        {
+          "row": 240,
+          "column": "revenue",
+          "dirty": "3259,84",
+          "clean": 3259.84
+        },
+        {
+          "row": 246,
+          "column": "revenue",
+          "dirty": "2563,37",
+          "clean": 2563.37
+        }
+      ]
+    },
+    "currency_formatting": {
+      "description": "Money dressed up as 'R$ 1.234,56' or '$1,234.56' instead of a plain number.",
+      "cleaning_rule": "strip_currency_symbols",
+      "records": [
+        {
+          "row": 307,
+          "column": "spend",
+          "dirty": "R$ 1.921,21",
+          "clean": 1921.21
+        },
+        {
+          "row": 239,
+          "column": "spend",
+          "dirty": "R$ 4.888,62",
+          "clean": 4888.62
+        },
+        {
+          "row": 242,
+          "column": "spend",
+          "dirty": "R$ 5.581,55",
+          "clean": 5581.55
+        },
+        {
+          "row": 219,
+          "column": "spend",
+          "dirty": "R$ 6.946,71",
+          "clean": 6946.71
+        },
+        {
+          "row": 20,
+          "column": "spend",
+          "dirty": "R$ 8.747,44",
+          "clean": 8747.44
+        },
+        {
+          "row": 203,
+          "column": "revenue",
+          "dirty": "$2,707.74",
+          "clean": 2707.74
+        },
+        {
+          "row": 326,
+          "column": "revenue",
+          "dirty": "$9,010.09",
+          "clean": 9010.09
+        },
+        {
+          "row": 16,
+          "column": "revenue",
+          "dirty": "8,840.51",
+          "clean": 8840.51
+        },
+        {
+          "row": 142,
+          "column": "revenue",
+          "dirty": "11,844.60",
+          "clean": 11844.6
+        },
+        {
+          "row": 83,
+          "column": "revenue",
+          "dirty": "8,522.21",
+          "clean": 8522.21
+        }
+      ]
+    },
+    "missing_values": {
+      "description": "Missing metrics written as empty cells, 'N/A', '-' or 'null'.",
+      "cleaning_rule": "handle_missing_values",
+      "records": [
+        {
+          "row": 35,
+          "column": "conversions",
+          "dirty": "",
+          "clean": 0
+        },
+        {
+          "row": 141,
+          "column": "conversions",
+          "dirty": "N/A",
+          "clean": 0
+        },
+        {
+          "row": 191,
+          "column": "conversions",
+          "dirty": "-",
+          "clean": 0
+        },
+        {
+          "row": 258,
+          "column": "conversions",
+          "dirty": "null",
+          "clean": 0
+        },
+        {
+          "row": 292,
+          "column": "conversions",
+          "dirty": "",
+          "clean": 0
+        },
+        {
+          "row": 297,
+          "column": "conversions",
+          "dirty": "N/A",
+          "clean": 0
+        },
+        {
+          "row": 235,
+          "column": "revenue",
+          "dirty": "",
+          "clean": 0
+        },
+        {
+          "row": 261,
+          "column": "revenue",
+          "dirty": "N/A",
+          "clean": 0
+        },
+        {
+          "row": 160,
+          "column": "revenue",
+          "dirty": "-",
+          "clean": 0
+        },
+        {
+          "row": 213,
+          "column": "revenue",
+          "dirty": "null",
+          "clean": 0
+        },
+        {
+          "row": 316,
+          "column": "revenue",
+          "dirty": "",
+          "clean": 0
+        },
+        {
+          "row": 346,
+          "column": "revenue",
+          "dirty": "N/A",
+          "clean": 0
+        }
+      ]
+    },
+    "impossible_values": {
+      "description": "Negative spend, clicks above impressions, conversions above clicks.",
+      "cleaning_rule": "fix_impossible_values",
+      "records": [
+        {
+          "row": 113,
+          "column": "spend",
+          "dirty": "-9.96",
+          "clean": 9.96
+        },
+        {
+          "row": 233,
+          "column": "spend",
+          "dirty": "-252.85",
+          "clean": 252.85
+        },
+        {
+          "row": 311,
+          "column": "spend",
+          "dirty": "-303.74",
+          "clean": 303.74
+        },
+        {
+          "row": 68,
+          "column": "clicks",
+          "dirty": "67260",
+          "clean": 33630
+        },
+        {
+          "row": 59,
+          "column": "clicks",
+          "dirty": "25532",
+          "clean": 12766
+        },
+        {
+          "row": 193,
+          "column": "clicks",
+          "dirty": "14764",
+          "clean": 7382
+        },
+        {
+          "row": 79,
+          "column": "conversions",
+          "dirty": "2886",
+          "clean": 962
+        },
+        {
+          "row": 229,
+          "column": "conversions",
+          "dirty": "855",
+          "clean": 285
+        },
+        {
+          "row": 152,
+          "column": "conversions",
+          "dirty": "282",
+          "clean": 94
+        }
+      ]
+    },
+    "digit_typo_outlier": {
+      "description": "One impressions value typed with an extra zero.",
+      "cleaning_rule": "correct_digit_outliers",
+      "records": [
+        {
+          "row": 133,
+          "column": "impressions",
+          "dirty": "53950",
+          "clean": 5395
+        }
+      ]
+    },
+    "numbers_as_text": {
+      "description": "Counts written with thousands separators, forcing a text dtype.",
+      "cleaning_rule": "coerce_numeric_types",
+      "records": [
+        {
+          "row": 153,
+          "column": "impressions",
+          "dirty": "22,423",
+          "clean": 22423
+        },
+        {
+          "row": 74,
+          "column": "impressions",
+          "dirty": "6,596",
+          "clean": 6596
+        },
+        {
+          "row": 48,
+          "column": "impressions",
+          "dirty": "7,549",
+          "clean": 7549
+        },
+        {
+          "row": 359,
+          "column": "impressions",
+          "dirty": "7,335",
+          "clean": 7335
+        },
+        {
+          "row": 309,
+          "column": "impressions",
+          "dirty": "1,902",
+          "clean": 1902
+        },
+        {
+          "row": 49,
+          "column": "impressions",
+          "dirty": "5,779",
+          "clean": 5779
+        },
+        {
+          "row": 116,
+          "column": "impressions",
+          "dirty": "47,852",
+          "clean": 47852
+        },
+        {
+          "row": 99,
+          "column": "impressions",
+          "dirty": "53,119",
+          "clean": 53119
+        }
+      ]
+    },
+    "duplicates": {
+      "description": "Exact copies and same-key rows with slightly different spend.",
+      "cleaning_rule": "remove_duplicates",
+      "records": [
+        {
+          "row": 378,
+          "duplicate_of": 215,
+          "kind": "exact",
+          "column": null,
+          "dirty": null,
+          "clean": "row dropped, first occurrence kept"
+        },
+        {
+          "row": 379,
+          "duplicate_of": 161,
+          "kind": "exact",
+          "column": null,
+          "dirty": null,
+          "clean": "row dropped, first occurrence kept"
+        },
+        {
+          "row": 380,
+          "duplicate_of": 373,
+          "kind": "exact",
+          "column": null,
+          "dirty": null,
+          "clean": "row dropped, first occurrence kept"
+        },
+        {
+          "row": 381,
+          "duplicate_of": 108,
+          "kind": "near",
+          "column": "spend",
+          "dirty": "1604.76",
+          "clean": "row dropped, first occurrence kept"
+        },
+        {
+          "row": 382,
+          "duplicate_of": 39,
+          "kind": "near",
+          "column": "spend",
+          "dirty": "614.91",
+          "clean": "row dropped, first occurrence kept"
+        },
+        {
+          "row": 383,
+          "duplicate_of": 312,
+          "kind": "near",
+          "column": "spend",
+          "dirty": "528.86",
+          "clean": "row dropped, first occurrence kept"
+        }
+      ]
+    }
+  }
+}

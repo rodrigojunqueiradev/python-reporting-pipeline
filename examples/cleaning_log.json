@@ -1,0 +1,469 @@
+{
+  "generated_at": "2026-07-15 12:00:00 UTC",
+  "pipeline_version": "1.0.0",
+  "input_rows": 384,
+  "output_rows": 378,
+  "diagnosis": [
+    {
+      "check": "mixed_date_formats",
+      "description": "The date column mixes formats (ISO (YYYY-MM-DD): 372, day/month/year: 6, textual (D Mon YYYY): 6).",
+      "count": 12,
+      "examples": [
+        "textual (D Mon YYYY)",
+        "day/month/year"
+      ]
+    },
+    {
+      "check": "non_canonical_channels",
+      "description": "Channel labels that do not exactly match the canonical list.",
+      "count": 13,
+      "examples": [
+        "  Email",
+        "  Email  ",
+        " Meta ",
+        "GOOGLE_ADS",
+        "Gogle Ads"
+      ]
+    },
+    {
+      "check": "whitespace_and_casing",
+      "description": "Identifier cells with stray whitespace or inconsistent casing.",
+      "count": 8,
+      "examples": [
+        "  Email",
+        "  Email  ",
+        " Meta ",
+        "LinkedIn   ",
+        "  WEEKLY NEWSLETTER  "
+      ]
+    },
+    {
+      "check": "missing_value_markers",
+      "description": "Cells holding a missing-value marker (empty, N/A, hyphen, null).",
+      "count": 12,
+      "examples": [
+        "conversions: ''",
+        "conversions: 'N/A'",
+        "conversions: '-'",
+        "conversions: 'null'",
+        "conversions: ''"
+      ]
+    },
+    {
+      "check": "numbers_stored_as_text",
+      "description": "Numeric cells that cannot be parsed as plain numbers (currency signs, decimal commas, digit grouping).",
+      "count": 28,
+      "examples": [
+        "impressions: 7,549",
+        "impressions: 5,779",
+        "impressions: 6,596",
+        "impressions: 53,119",
+        "impressions: 47,852"
+      ]
+    },
+    {
+      "check": "exact_duplicate_rows",
+      "description": "Rows that are exact copies of an earlier row.",
+      "count": 3,
+      "examples": []
+    },
+    {
+      "check": "conflicting_duplicate_keys",
+      "description": "Rows repeating an earlier (date, channel, campaign) key with different values.",
+      "count": 3,
+      "examples": []
+    },
+    {
+      "check": "impossible_values",
+      "description": "Funnel logic violations: 3 negative spend, 3 clicks above impressions, 3 conversions above clicks.",
+      "count": 9,
+      "examples": []
+    },
+    {
+      "check": "suspected_digit_outliers",
+      "description": "Impressions at least 8x their campaign median, consistent with an extra typed digit.",
+      "count": 1,
+      "examples": [
+        "53,950"
+      ]
+    }
+  ],
+  "rules": [
+    {
+      "rule": "trim_whitespace",
+      "title": "Trim whitespace and normalize casing",
+      "problem": "Cells contained leading or trailing spaces, repeated internal spaces, or inconsistent casing in campaign names.",
+      "action": "Stripped surrounding whitespace in every column, collapsed repeated internal spaces, and converted campaign names to title case.",
+      "enabled": true,
+      "rows_affected": 8,
+      "samples": [
+        {
+          "row": 4,
+          "column": "channel",
+          "before": "\"  Email\"",
+          "after": "Email"
+        },
+        {
+          "row": 168,
+          "column": "channel",
+          "before": "\"  Email  \"",
+          "after": "Email"
+        },
+        {
+          "row": 259,
+          "column": "channel",
+          "before": "\" Meta \"",
+          "after": "Meta"
+        },
+        {
+          "row": 305,
+          "column": "channel",
+          "before": "\"LinkedIn   \"",
+          "after": "LinkedIn"
+        },
+        {
+          "row": 58,
+          "column": "campaign",
+          "before": "\"  WEEKLY NEWSLETTER  \"",
+          "after": "Weekly Newsletter"
+        }
+      ]
+    },
+    {
+      "rule": "standardize_dates",
+      "title": "Standardize date formats",
+      "problem": "The date column mixed several formats (ISO, day/month/year, textual like '5 Jan 2026').",
+      "action": "Parsed every value against the accepted formats from config.yaml, in order, and converted the column to a real calendar date. Rows whose date matches no accepted format are dropped and logged.",
+      "enabled": true,
+      "rows_affected": 12,
+      "samples": [
+        {
+          "row": 1,
+          "column": "date",
+          "before": "1 Jan 2026",
+          "after": "2026-01-01"
+        },
+        {
+          "row": 64,
+          "column": "date",
+          "before": "15/01/2026",
+          "after": "2026-01-15"
+        },
+        {
+          "row": 71,
+          "column": "date",
+          "before": "17 Jan 2026",
+          "after": "2026-01-17"
+        },
+        {
+          "row": 128,
+          "column": "date",
+          "before": "30 Jan 2026",
+          "after": "2026-01-30"
+        },
+        {
+          "row": 135,
+          "column": "date",
+          "before": "01/02/2026",
+          "after": "2026-02-01"
+        }
+      ]
+    },
+    {
+      "rule": "canonicalize_channels",
+      "title": "Canonicalize channel names",
+      "problem": "The same channel appeared under several labels (case variants, underscores, typos such as 'Gogle Ads').",
+      "action": "Normalized labels (lowercase, trimmed, underscores as spaces), then matched them against the canonical channel list and the alias map from config.yaml. Unknown labels are set to 'keep'.",
+      "enabled": true,
+      "rows_affected": 9,
+      "samples": [
+        {
+          "row": 55,
+          "column": "channel",
+          "before": "Gogle Ads",
+          "after": "Google Ads"
+        },
+        {
+          "row": 94,
+          "column": "channel",
+          "before": "GOOGLE_ADS",
+          "after": "Google Ads"
+        },
+        {
+          "row": 97,
+          "column": "channel",
+          "before": "Gogle Ads",
+          "after": "Google Ads"
+        },
+        {
+          "row": 106,
+          "column": "channel",
+          "before": "GOOGLE_ADS",
+          "after": "Google Ads"
+        },
+        {
+          "row": 129,
+          "column": "channel",
+          "before": "google ads",
+          "after": "Google Ads"
+        }
+      ]
+    },
+    {
+      "rule": "handle_missing_values",
+      "title": "Handle missing values",
+      "problem": "Missing data arrived in several disguises: empty cells, 'N/A', a lone hyphen, the word 'null'.",
+      "action": "Metric cells matching a missing-value marker were set to 0 (read as 'no activity recorded'). Rows missing a channel or campaign identifier are dropped, because they cannot be attributed.",
+      "enabled": true,
+      "rows_affected": 12,
+      "samples": [
+        {
+          "row": 35,
+          "column": "conversions",
+          "before": "\"\"",
+          "after": "0"
+        },
+        {
+          "row": 141,
+          "column": "conversions",
+          "before": "N/A",
+          "after": "0"
+        },
+        {
+          "row": 191,
+          "column": "conversions",
+          "before": "-",
+          "after": "0"
+        },
+        {
+          "row": 258,
+          "column": "conversions",
+          "before": "null",
+          "after": "0"
+        },
+        {
+          "row": 292,
+          "column": "conversions",
+          "before": "\"\"",
+          "after": "0"
+        }
+      ]
+    },
+    {
+      "rule": "strip_currency_symbols",
+      "title": "Strip currency formatting",
+      "problem": "Money columns mixed plain numbers with formatted amounts such as 'R$ 1.234,56' and '$1,234.56'.",
+      "action": "Removed currency signs and spacing from spend and revenue, leaving the digits and separators for the next rule to normalize.",
+      "enabled": true,
+      "rows_affected": 7,
+      "samples": [
+        {
+          "row": 20,
+          "column": "spend",
+          "before": "R$ 8.747,44",
+          "after": "8.747,44"
+        },
+        {
+          "row": 219,
+          "column": "spend",
+          "before": "R$ 6.946,71",
+          "after": "6.946,71"
+        },
+        {
+          "row": 239,
+          "column": "spend",
+          "before": "R$ 4.888,62",
+          "after": "4.888,62"
+        },
+        {
+          "row": 242,
+          "column": "spend",
+          "before": "R$ 5.581,55",
+          "after": "5.581,55"
+        },
+        {
+          "row": 307,
+          "column": "spend",
+          "before": "R$ 1.921,21",
+          "after": "1.921,21"
+        }
+      ]
+    },
+    {
+      "rule": "normalize_decimal_separators",
+      "title": "Normalize decimal separators",
+      "problem": "Money columns mixed decimal commas ('123,45'), dot decimals ('123.45') and thousands-separated amounts ('1.234,56', '1,234.56').",
+      "action": "Rewrote every amount to plain dot-decimal notation. When both separators are present, the one appearing last is the decimal separator; comma-grouped digits are thousands; a single comma with one or two trailing digits is a decimal comma.",
+      "enabled": true,
+      "rows_affected": 20,
+      "samples": [
+        {
+          "row": 20,
+          "column": "spend",
+          "before": "8.747,44",
+          "after": "8747.44"
+        },
+        {
+          "row": 104,
+          "column": "spend",
+          "before": "19,11",
+          "after": "19.11"
+        },
+        {
+          "row": 117,
+          "column": "spend",
+          "before": "295,45",
+          "after": "295.45"
+        },
+        {
+          "row": 175,
+          "column": "spend",
+          "before": "192,46",
+          "after": "192.46"
+        },
+        {
+          "row": 219,
+          "column": "spend",
+          "before": "6.946,71",
+          "after": "6946.71"
+        }
+      ]
+    },
+    {
+      "rule": "coerce_numeric_types",
+      "title": "Convert text to real numbers",
+      "problem": "Count columns were stored as text, some with thousands separators ('12,345'), so no arithmetic was possible on them.",
+      "action": "Removed digit grouping from count columns and converted all five metric columns to numeric types. Any value that still fails to parse is logged and replaced with 0.",
+      "enabled": true,
+      "rows_affected": 8,
+      "samples": [
+        {
+          "row": 48,
+          "column": "impressions",
+          "before": "7,549",
+          "after": "7549"
+        },
+        {
+          "row": 49,
+          "column": "impressions",
+          "before": "5,779",
+          "after": "5779"
+        },
+        {
+          "row": 74,
+          "column": "impressions",
+          "before": "6,596",
+          "after": "6596"
+        },
+        {
+          "row": 99,
+          "column": "impressions",
+          "before": "53,119",
+          "after": "53119"
+        },
+        {
+          "row": 116,
+          "column": "impressions",
+          "before": "47,852",
+          "after": "47852"
+        }
+      ]
+    },
+    {
+      "rule": "remove_duplicates",
+      "title": "Remove duplicate rows",
+      "problem": "The file contained exact duplicate rows and near-duplicates: the same (date, channel, campaign) key reported twice with slightly different numbers.",
+      "action": "Dropped exact copies, then kept only the first occurrence of each (date, channel, campaign) key. First occurrence wins because it is the earliest record in the export, and the choice is deterministic.",
+      "enabled": true,
+      "rows_affected": 6,
+      "samples": [
+        {
+          "row": 378,
+          "column": "(all columns)",
+          "before": "exact copy of an earlier row",
+          "after": "row dropped"
+        },
+        {
+          "row": 379,
+          "column": "(all columns)",
+          "before": "exact copy of an earlier row",
+          "after": "row dropped"
+        },
+        {
+          "row": 380,
+          "column": "(all columns)",
+          "before": "exact copy of an earlier row",
+          "after": "row dropped"
+        },
+        {
+          "row": 381,
+          "column": "(date, channel, campaign)",
+          "before": "same key as an earlier row, different values",
+          "after": "row dropped (first occurrence kept)"
+        },
+        {
+          "row": 382,
+          "column": "(date, channel, campaign)",
+          "before": "same key as an earlier row, different values",
+          "after": "row dropped (first occurrence kept)"
+        }
+      ]
+    },
+    {
+      "rule": "fix_impossible_values",
+      "title": "Fix impossible values",
+      "problem": "Some rows violated basic funnel logic: negative spend, more clicks than impressions, more conversions than clicks.",
+      "action": "Negative spend is treated as a sign-entry error and made positive. Clicks are capped at impressions and conversions are capped at clicks, the most conservative consistent correction.",
+      "enabled": true,
+      "rows_affected": 9,
+      "samples": [
+        {
+          "row": 113,
+          "column": "spend",
+          "before": "-9.96",
+          "after": "9.96"
+        },
+        {
+          "row": 233,
+          "column": "spend",
+          "before": "-252.85",
+          "after": "252.85"
+        },
+        {
+          "row": 311,
+          "column": "spend",
+          "before": "-303.74",
+          "after": "303.74"
+        },
+        {
+          "row": 59,
+          "column": "clicks",
+          "before": "25532",
+          "after": "12766"
+        },
+        {
+          "row": 68,
+          "column": "clicks",
+          "before": "67260",
+          "after": "33630"
+        }
+      ]
+    },
+    {
+      "rule": "correct_digit_outliers",
+      "title": "Correct extra-digit outliers",
+      "problem": "A value can be an order of magnitude too large because someone typed one zero too many.",
+      "action": "A value is corrected (divided by ten) only when it is at least 8x the median of its own campaign AND dividing it by ten lands within 2x of that median. Anything less clear-cut is left untouched: the rule prefers false negatives over silent data mangling.",
+      "enabled": true,
+      "rows_affected": 1,
+      "samples": [
+        {
+          "row": 133,
+          "column": "impressions",
+          "before": "53950",
+          "after": "5395"
+        }
+      ]
+    }
+  ]
+}
